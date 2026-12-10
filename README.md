@@ -5,9 +5,9 @@ A Homebridge plugin that exposes **one master heating switch** for a Tado X home
 - **OFF**: puts every Tado room into persistent manual OFF (frost protection) until schedules are resumed.
 - **ON**: resumes the normal Tado schedules for all rooms.
 - Reads the real Tado state during startup and polls for changes made in the Tado app.
-- Includes a Homebridge Settings UI flow to generate and complete Tado device authorisation.
+- Includes a Homebridge Settings UI for platform configuration and Tado device authorisation.
 
-> This project is an independent community plugin and is not affiliated with or endorsed by Tado.
+> This is an independent community plugin and is not affiliated with, endorsed by, or supported by Tado.
 
 ## Requirements
 
@@ -17,40 +17,49 @@ A Homebridge plugin that exposes **one master heating switch** for a Tado X home
 
 ## Installation
 
-Install **Homebridge Tado X Heating Override Switch** from the Homebridge UI Plugins page after it is published to the npm registry. You can also install a development checkout from its directory:
+### Install from GitHub
+
+In the Homebridge terminal, run:
 
 ```bash
-npm install
-npm link
+sudo hb-service add git+https://github.com/alibail/homebridge-tado-x-heating-override-switch.git
 ```
 
-Then add the platform in Homebridge (or use the plugin's configuration UI):
+Alternatively, once a release is published to npm, find **Homebridge Tado X Heating Override Switch** in the Homebridge UI Plugins page.
+
+Restart Homebridge after installation.
+
+## Configuration and authorisation
+
+1. In Homebridge, open **Plugins** and select **Homebridge Tado X Heating Override Switch**.
+2. Open **Settings**.
+3. Set the accessory name. Optionally enter a Tado home ID if the account has more than one home.
+4. Set the polling interval. The default and minimum are 900 seconds (15 minutes).
+5. Select **Save platform configuration**. The UI adds or updates the `TadoXMaster` platform entry in Homebridge's `config.json`.
+6. Select **Generate Tado authorisation**, open the Tado authorisation page, and approve access.
+7. Wait for the Settings page to confirm that credentials have been saved, then restart Homebridge.
+
+The UI stores credentials in Homebridge's private storage. Do not publish, share, or commit credential files, access tokens, refresh tokens, or device codes.
+
+If you prefer to add the platform entry manually, its basic form is:
 
 ```json
 {
   "platform": "TadoXMaster",
-  "name": "Tado X Master Heating",
+  "name": "Master Heating Control",
   "pollInterval": 900
 }
 ```
 
-`pollInterval` is in seconds. It defaults to 900 seconds (15 minutes), and values below 900 are raised to 900. `homeId` is optional; if omitted, the first home on the authorised Tado account is selected.
-
-## Tado authorisation
-
-1. Open the plugin's **Settings** page in Homebridge.
-2. Select **Generate Tado authorisation**.
-3. Open the displayed Tado authorisation page and approve access.
-4. Keep the Settings page open until it confirms success.
-5. Restart Homebridge so the running plugin loads the newly saved credentials.
-
-Credentials are stored in Homebridge's private storage with restrictive file permissions. Do not publish, share, or commit credential files, access tokens, refresh tokens, or device codes.
+`homeId` is optional. If omitted, the first home on the authorised Tado account is selected. The polling interval is expressed in seconds; values below 900 are raised to 900.
 
 ## Behaviour and scope
 
 This plugin deliberately provides one whole-home switch only. It does not expose individual room controls, boosts, hot water, presence, MQTT, Matter, or Home Assistant functionality.
 
-The master switch is considered **OFF** when every room is persistently set to OFF; mixed room states are represented as **ON**. State changes made in the Tado app are detected on the next poll, so they may take up to 15 minutes to appear in HomeKit.
+The master switch is considered **OFF** when every room is persistently set to OFF; mixed room states are represented as **ON**. State changes made in the Tado app are detected on the next poll, so they may take up to the configured polling interval to appear in HomeKit (15 minutes by default).
+
+The OFF action sends a persistent manual OFF setting to each room. The ON action resumes the normal schedules for the home.
 
 ## Development
 
@@ -58,13 +67,16 @@ The master switch is considered **OFF** when every room is persistently set to O
 npm install
 npm run check
 npm test
+npm pack --dry-run
 ```
 
-## Safety and testing
+## Safety and compatibility
 
-This plugin changes heating settings for every room in the selected Tado home. Verify the result in the official Tado app after issuing commands. Frost protection remains Tado-managed; this plugin does not disable the device's safety protections. Tado may change its private or undocumented API, which can affect compatibility.
+This plugin changes heating settings for every room in the selected Tado home. Verify the result in the official Tado app after issuing commands. Frost protection and other device safety protections remain managed by Tado.
 
-The core whole-home OFF and schedule-resume commands have been tested against a live Tado X home. Compatibility across all Tado account configurations and future API changes is not guaranteed.
+The plugin communicates with Tado endpoints that may change without notice. Compatibility with every Tado account configuration and future API changes is not guaranteed. If the account contains multiple homes, set the intended home ID explicitly in the plugin Settings.
+
+The 0.2.2 release has been installed and tested on a Raspberry Pi running Homebridge 2.5.0 and Node.js 22.17.0. Tests on other hardware and Homebridge versions are still encouraged.
 
 ## License
 

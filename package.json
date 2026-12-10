@@ -1,6 +1,6 @@
 {
   "name": "homebridge-tado-x-heating-override-switch",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "A Homebridge master heating override switch for Tado X: turn all rooms off or resume their schedules.",
   "main": "index.js",
   "keywords": [
@@ -40,5 +40,14 @@
     "README.md",
     "LICENSE",
     "CHANGELOG.md"
-  ]
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/alibail/homebridge-tado-x-heating-override-switch.git"
+  },
+  "homepage": "https://github.com/alibail/homebridge-tado-x-heating-override-switch#readme",
+  "bugs": {
+    "url": "https://github.com/alibail/homebridge-tado-x-heating-override-switch/issues"
+  },
+  "author": "alibail"
 }

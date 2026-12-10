@@ -1,9 +1,34 @@
+<div class="card mb-3">
+  <div class="card-body">
+    <h3 class="card-title">Tado X platform configuration</h3>
+    <p class="text-muted">Add or update the whole-home heating switch. These settings are saved to Homebridge's config.json.</p>
+    <div id="config-state" class="alert alert-secondary" role="status">Loading configuration…</div>
+    <form id="config-form">
+      <div class="mb-3">
+        <label class="form-label" for="config-name">Accessory name</label>
+        <input class="form-control" id="config-name" name="name" type="text" value="Master Heating Control" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="config-home-id">Tado home ID (optional)</label>
+        <input class="form-control" id="config-home-id" name="homeId" type="text" autocomplete="off">
+        <div class="form-text">Leave blank to use the first home on the authorised Tado account.</div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="config-poll-interval">State polling interval (seconds)</label>
+        <input class="form-control" id="config-poll-interval" name="pollInterval" type="number" min="900" step="1" value="900" required>
+        <div class="form-text">Minimum 900 seconds (15 minutes).</div>
+      </div>
+      <button id="save-config" class="btn btn-primary" type="submit">Save platform configuration</button>
+    </form>
+  </div>
+</div>
+
 <div class="card">
   <div class="card-body">
     <h3 class="card-title">Tado X account authorisation</h3>
     <p>Connect or reconnect your Tado account without copying an authorisation code from the Homebridge logs.</p>
     <div id="auth-state" class="alert alert-secondary" role="status">Checking saved authorisation…</div>
-    <button id="start-auth" class="btn btn-primary">Generate Tado authorisation</button>
+    <button id="start-auth" class="btn btn-outline-primary" type="button">Generate Tado authorisation</button>
     <div id="auth-details" class="mt-3" hidden>
       <p>Open this Tado authorisation page and approve Homebridge:</p>
       <p><a id="auth-link" href="#" target="_blank" rel="noopener">Open Tado authorisation</a></p>
@@ -17,23 +42,89 @@
 
 <script>
 (() => {
-  const state = document.getElementById('auth-state');
-  const start = document.getElementById('start-auth');
-  const details = document.getElementById('auth-details');
-  const link = document.getElementById('auth-link');
-  const code = document.getElementById('user-code');
-  const progress = document.getElementById('auth-progress');
+  const PLATFORM_NAME = 'TadoXMaster';
+  const configState = document.getElementById('config-state');
+  const configForm = document.getElementById('config-form');
+  const saveConfig = document.getElementById('save-config');
+  const nameInput = document.getElementById('config-name');
+  const homeIdInput = document.getElementById('config-home-id');
+  const pollInput = document.getElementById('config-poll-interval');
+  const authState = document.getElementById('auth-state');
+  const startAuth = document.getElementById('start-auth');
+  const authDetails = document.getElementById('auth-details');
+  const authLink = document.getElementById('auth-link');
+  const userCode = document.getElementById('user-code');
+  const authProgress = document.getElementById('auth-progress');
   let pollTimer;
   let pollInterval = 5000;
+
+  function setMessage(element, message, kind) {
+    element.textContent = message;
+    element.className = `alert alert-${kind}`;
+  }
+
+  async function loadConfig() {
+    const pluginConfig = await homebridge.getPluginConfig();
+    const blocks = Array.isArray(pluginConfig) ? pluginConfig : [];
+    const platformConfig = blocks.find((item) => item && item.platform === PLATFORM_NAME);
+    if (platformConfig) {
+      nameInput.value = platformConfig.name || 'Master Heating Control';
+      homeIdInput.value = platformConfig.homeId || '';
+      pollInput.value = Math.max(900, Number(platformConfig.pollInterval) || 900);
+      setMessage(configState, 'Existing Tado platform configuration loaded.', 'success');
+    } else {
+      nameInput.value = 'Master Heating Control';
+      homeIdInput.value = '';
+      pollInput.value = 900;
+      setMessage(configState, 'No Tado platform entry exists yet. Complete the fields and save to add it to config.json.', 'warning');
+    }
+  }
+
+  configForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const interval = Number(pollInput.value);
+    if (!Number.isInteger(interval) || interval < 900) {
+      setMessage(configState, 'Polling interval must be a whole number of at least 900 seconds.', 'danger');
+      return;
+    }
+
+    saveConfig.disabled = true;
+    setMessage(configState, 'Saving Tado platform configuration…', 'info');
+    try {
+      const current = await homebridge.getPluginConfig();
+      const next = Array.isArray(current) ? current.map((item) => ({ ...item })) : [];
+      const updated = {
+        ...(next.find((item) => item.platform === PLATFORM_NAME) || {}),
+        name: nameInput.value.trim() || 'Master Heating Control',
+        platform: PLATFORM_NAME,
+        pollInterval: interval,
+      };
+      const homeId = homeIdInput.value.trim();
+      if (homeId) updated.homeId = homeId;
+      else delete updated.homeId;
+
+      const existingIndex = next.findIndex((item) => item.platform === PLATFORM_NAME);
+      if (existingIndex >= 0) next[existingIndex] = updated;
+      else next.push(updated);
+
+      await homebridge.updatePluginConfig(next);
+      await homebridge.savePluginConfig();
+      setMessage(configState, 'Tado platform configuration saved to Homebridge. Restart Homebridge to load the changes.', 'success');
+      if (homebridge.toast && homebridge.toast.success) homebridge.toast.success('Tado platform configuration saved.');
+    } catch (error) {
+      setMessage(configState, `Could not save configuration: ${error.message}`, 'danger');
+      if (homebridge.toast && homebridge.toast.error) homebridge.toast.error(`Could not save configuration: ${error.message}`);
+    } finally {
+      saveConfig.disabled = false;
+    }
+  });
 
   async function refreshStatus() {
     try {
       const result = await homebridge.request('/status');
-      state.textContent = result.authorised ? 'Tado account is authorised. You only need to reconnect if access stops working.' : 'Tado account is not yet authorised.';
-      state.className = result.authorised ? 'alert alert-success' : 'alert alert-warning';
+      setMessage(authState, result.authorised ? 'Tado account is authorised. Reconnect only if access stops working.' : 'Tado account is not yet authorised.', result.authorised ? 'success' : 'warning');
     } catch (error) {
-      state.textContent = `Could not check authorisation: ${error.message}`;
-      state.className = 'alert alert-danger';
+      setMessage(authState, `Could not check authorisation: ${error.message}`, 'danger');
     }
   }
 
@@ -42,49 +133,53 @@
       const result = await homebridge.request('/poll');
       if (result.status === 'success') {
         clearTimeout(pollTimer);
-        progress.textContent = 'Authorisation successful. Credentials have been saved securely.';
-        state.textContent = 'Tado account authorised. Restart Homebridge to load the new credentials.';
-        state.className = 'alert alert-success';
-        start.disabled = false;
+        authProgress.textContent = 'Authorisation successful. Credentials have been saved securely.';
+        setMessage(authState, 'Tado account authorised. Restart Homebridge to load the new credentials.', 'success');
+        startAuth.disabled = false;
         return;
       }
       if (result.status === 'expired') {
         clearTimeout(pollTimer);
-        progress.textContent = 'The authorisation request expired or was declined. Generate a new code to try again.';
-        start.disabled = false;
+        authProgress.textContent = 'The authorisation request expired or was declined. Generate a new code to try again.';
+        startAuth.disabled = false;
         return;
       }
       if (result.interval) pollInterval = result.interval * 1000;
       pollTimer = setTimeout(poll, pollInterval);
     } catch (error) {
       clearTimeout(pollTimer);
-      progress.textContent = `Authorisation check failed: ${error.message}`;
-      start.disabled = false;
+      authProgress.textContent = `Authorisation check failed: ${error.message}`;
+      startAuth.disabled = false;
     }
   }
 
-  start.addEventListener('click', async () => {
-    start.disabled = true;
-    details.hidden = true;
-    state.textContent = 'Requesting a Tado authorisation code…';
-    state.className = 'alert alert-info';
+  startAuth.addEventListener('click', async () => {
+    startAuth.disabled = true;
+    authDetails.hidden = true;
+    setMessage(authState, 'Requesting a Tado authorisation code…', 'info');
     try {
       const result = await homebridge.request('/start');
-      link.href = result.verificationUri;
-      code.textContent = result.userCode;
-      details.hidden = false;
-      progress.textContent = 'Waiting for approval in Tado…';
+      authLink.href = result.verificationUri;
+      userCode.textContent = result.userCode;
+      authDetails.hidden = false;
+      authProgress.textContent = 'Waiting for approval in Tado…';
       pollInterval = result.interval * 1000;
       pollTimer = setTimeout(poll, pollInterval);
     } catch (error) {
-      state.textContent = `Could not start authorisation: ${error.message}`;
-      state.className = 'alert alert-danger';
-      start.disabled = false;
+      setMessage(authState, `Could not start authorisation: ${error.message}`, 'danger');
+      startAuth.disabled = false;
     }
   });
 
-  refreshStatus();
-  // Keep the normal name, home ID, and polling interval fields available below this custom panel.
-  homebridge.showSchemaForm();
+  // Homebridge signals when its UI bridge is ready. Load the current config only
+  // after that point so the form is populated reliably in the settings iframe.
+  homebridge.addEventListener('ready', async () => {
+    try {
+      await loadConfig();
+    } catch (error) {
+      setMessage(configState, `Could not load configuration: ${error.message}`, 'danger');
+    }
+    await refreshStatus();
+  });
 })();
 </script>
