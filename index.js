@@ -2,8 +2,7 @@
 
 const { TadoXClient } = require('./lib/tado-client');
 const PLUGIN_NAME = 'homebridge-tado-x-heating-override-switch';
-// Keep the original UUID namespace so upgrading does not create a duplicate HomeKit accessory.
-const ACCESSORY_UUID_NAMESPACE = 'homebridge-tado-x-master';
+const ACCESSORY_UUID_NAMESPACE = 'homebridge-tado-x-heating-override-switch';
 const PLATFORM_NAME = 'TadoXMaster';
 
 module.exports = (api) => {
