@@ -1,6 +1,6 @@
 {
   "name": "homebridge-tado-x-heating-override-switch",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "description": "A Homebridge master heating override switch for Tado X: turn all rooms off or resume their schedules.",
   "main": "index.js",
   "keywords": [
