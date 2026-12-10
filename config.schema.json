@@ -1,0 +1,28 @@
+{
+  "pluginAlias": "TadoXMaster",
+  "pluginType": "platform",
+  "singular": true,
+  "customUi": true,
+  "schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "title": "Accessory name",
+        "type": "string",
+        "default": "Tado X Master Heating"
+      },
+      "homeId": {
+        "title": "Tado home ID (optional)",
+        "type": "string",
+        "description": "Leave blank to use the first home on the authenticated Tado account."
+      },
+      "pollInterval": {
+        "title": "State polling interval (seconds)",
+        "type": "integer",
+        "minimum": 900,
+        "default": 900,
+        "description": "How often Homebridge checks Tado for changes. Default: 15 minutes."
+      }
+    }
+  }
+}

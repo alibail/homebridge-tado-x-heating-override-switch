@@ -1,0 +1,44 @@
+{
+  "name": "homebridge-tado-x-heating-override-switch",
+  "version": "0.2.1",
+  "description": "A Homebridge master heating override switch for Tado X: turn all rooms off or resume their schedules.",
+  "main": "index.js",
+  "keywords": [
+    "heating",
+    "heating-override",
+    "homebridge-plugin",
+    "homekit",
+    "tado",
+    "tado-x",
+    "tado-x-heating-override-switch"
+  ],
+  "engines": {
+    "node": ">=20.0.0",
+    "homebridge": ">=1.8.0"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@homebridge/plugin-ui-utils": "^2.3.0"
+  },
+  "peerDependencies": {
+    "homebridge": ">=1.8.0"
+  },
+  "peerDependenciesMeta": {
+    "homebridge": {
+      "optional": true
+    }
+  },
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check index.js && node --check lib/tado-client.js && node --check homebridge-ui/server.js"
+  },
+  "files": [
+    "index.js",
+    "lib/",
+    "homebridge-ui/",
+    "config.schema.json",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ]
+}
