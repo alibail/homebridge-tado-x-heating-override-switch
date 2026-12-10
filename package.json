@@ -49,5 +49,14 @@
   "bugs": {
     "url": "https://github.com/alibail/homebridge-tado-x-heating-override-switch/issues"
   },
-  "author": "alibail"
+  "author": {
+    "name": "alibail",
+    "url": "https://github.com/alibail"
+  },
+  "contributors": [
+    {
+      "name": "alibail",
+      "url": "https://github.com/alibail"
+    }
+  ]
 }
