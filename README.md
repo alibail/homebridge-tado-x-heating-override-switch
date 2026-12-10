@@ -1,6 +1,6 @@
 # Homebridge Tado X Heating Override Switch
 
-A focused Homebridge plugin that exposes **one master heating switch** for a Tado X home.
+A Homebridge plugin that exposes **one master heating switch** for a Tado X home.
 
 - **OFF**: puts every Tado room into persistent manual OFF (frost protection) until schedules are resumed.
 - **ON**: resumes the normal Tado schedules for all rooms.
