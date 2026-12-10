@@ -11,7 +11,7 @@ const ui = fs.readFileSync(path.join(root, 'homebridge-ui/public/index.html'), '
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 
 test('package version is 0.2.2', () => {
-  assert.equal(pkg.version, '0.2.2');
+  assert.equal(pkg.version, '0.2.3');
 });
 
 test('schema exposes the singular Tado platform and 15-minute polling default', () => {
