@@ -78,7 +78,7 @@ class TadoXMasterPlatform {
       for (const room of rooms) {
         const roomId = String(room.id);
         const label = String(room.name || `Room ${roomId}`);
-        const accessory = this.getOrCreateAccessory(`room:${roomId}`, `${this.name} – ${label}`);
+        const accessory = this.getOrCreateAccessory(`room:${roomId}`, `${this.name} ${label}`);
         this.setupSwitch(accessory, roomId, label);
         desired.set(accessory.UUID, accessory);
       }
