@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.8 — room controls and reliability
+
+- Add optional Individual Rooms mode with one HomeKit switch per Tado room plus a synchronised master switch.
+- Add room-specific persistent OFF and room-specific schedule-resume commands.
+- Preserve Full House mode as the default and retain the existing master accessory UUID.
+- Clamp polling interval to 900–86400 seconds in configuration UI, schema, and runtime.
+- Retry transient startup network/API failures with bounded exponential backoff.
+- Add PayPal funding metadata and the Homebridge verification badge to the README.
+- Expand automated tests for room controls, state mapping, configuration, and retry/polling safeguards.
+
+
 ## 0.2.6 — verification-readiness update
 
 - Update cached platform accessories through Homebridge rather than registering them again.

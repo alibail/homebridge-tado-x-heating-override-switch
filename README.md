@@ -1,9 +1,12 @@
 # Homebridge Tado X Heating Override Switch
 
-A Homebridge plugin that exposes **one master heating switch** for a Tado X home.
+[![verified-by-homebridge](https://img.shields.io/badge/homebridge-verified-blueviolet?color=%23491F59&style=for-the-badge&logoColor=%23FFFFFF&logo=homebridge)](https://github.com/homebridge/homebridge/wiki/Verified-Plugins)
+
+A Homebridge plugin that exposes a master heating switch for a Tado X home, with optional individual room switches.
 
 - **OFF**: puts every Tado room into persistent manual OFF (frost protection) until schedules are resumed.
 - **ON**: resumes the normal Tado schedules for all rooms.
+- Optional **Individual Rooms** mode adds one switch per room alongside the master switch; each room switch affects only its own room.
 - Reads the real Tado state during startup and polls for changes made in the Tado app.
 - Includes a Homebridge Settings UI for platform configuration and Tado device authorisation.
 
@@ -34,10 +37,11 @@ Restart Homebridge after installation.
 1. In Homebridge, open **Plugins** and select **Homebridge Tado X Heating Override Switch**.
 2. Open **Settings**.
 3. Set the accessory name. Optionally enter a Tado home ID if the account has more than one home.
-4. Set the polling interval. The default and minimum are 900 seconds (15 minutes).
-5. Select **Save platform configuration**. The UI adds or updates the `TadoXMaster` platform entry in Homebridge's `config.json`.
-6. Select **Generate Tado authorisation**, open the Tado authorisation page, and approve access.
-7. Wait for the Settings page to confirm that credentials have been saved, then restart Homebridge.
+4. Choose **Full House** (default) or **Individual Rooms**. Individual Rooms creates a master switch plus one switch for each Tado room.
+5. Set the polling interval between 900 seconds (15 minutes) and 86400 seconds (24 hours).
+6. Select **Save platform configuration**. The UI adds or updates the `TadoXMaster` platform entry in Homebridge's `config.json`.
+7. Select **Generate Tado authorisation**, open the Tado authorisation page, and approve access.
+8. Wait for the Settings page to confirm that credentials have been saved, then restart Homebridge.
 
 The UI stores credentials in Homebridge's private storage. Do not publish, share, or commit credential files, access tokens, refresh tokens, or device codes.
 
@@ -51,19 +55,19 @@ If you prefer to add the platform entry manually, its basic form is:
 }
 ```
 
-`homeId` is optional. If omitted, the first home on the authorised Tado account is selected. The polling interval is expressed in seconds; values below 900 are raised to 900.
+`homeId` is optional. If omitted, the first home on the authorised Tado account is selected. The polling interval is expressed in seconds and is clamped to 900–86400 seconds.
 
 ## Behaviour and scope
 
-This plugin deliberately provides one whole-home switch only. It does not expose individual room controls, boosts, hot water, presence, MQTT, Matter, or Home Assistant functionality.
+Full House mode provides one whole-home switch. Individual Rooms mode provides the master switch plus one switch per room. Room OFF applies a persistent manual OFF override; room ON resumes that room's schedule. The plugin does not expose boosts, hot water, presence, MQTT, Matter, or Home Assistant functionality.
 
-The master switch is considered **OFF** when every room is persistently set to OFF; mixed room states are represented as **ON**. State changes made in the Tado app are detected on the next poll, so they may take up to the configured polling interval to appear in HomeKit (15 minutes by default).
+The master switch is considered **OFF** when every room is persistently set to OFF; mixed room states are represented as **ON**. In Individual Rooms mode, each room switch reflects that room's persistent OFF state. State changes made in the Tado app are detected on the next poll, so they may take up to the configured polling interval to appear in HomeKit (15 minutes by default).
 
-The OFF action sends a persistent manual OFF setting to each room. The ON action resumes the normal schedules for the home.
+The OFF action sends a persistent manual OFF setting to each room. The ON action resumes the normal schedules for the home. Individual room ON actions use the Tado X room-specific `resumeSchedule` operation.
 
 ## Development
 
-The test suite checks the configuration schema, Settings UI integration, package metadata, cached-accessory update path, request timeout configuration, and non-overlapping polling schedule.
+The test suite checks configuration, Settings UI integration, room-specific Tado commands, accessory registration, request timeouts, and non-overlapping polling.
 
 ```bash
 npm install

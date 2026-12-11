@@ -1,7 +1,7 @@
 <div class="card mb-3">
   <div class="card-body">
     <h3 class="card-title">Tado X platform configuration</h3>
-    <p class="text-muted">Add or update the whole-home heating switch. These settings are saved to Homebridge's config.json.</p>
+    <p class="text-muted">Configure whole-home or individual-room heating switches. Settings are saved to Homebridge's config.json.</p>
     <div id="config-state" class="alert alert-secondary" role="status">Loading configuration…</div>
     <form id="config-form">
       <div class="mb-3">
@@ -14,9 +14,17 @@
         <div class="form-text">Leave blank to use the first home on the authorised Tado account.</div>
       </div>
       <div class="mb-3">
+        <label class="form-label" for="config-control-mode">Heating control mode</label>
+        <select class="form-select" id="config-control-mode" name="controlMode">
+          <option value="fullHouse">Full House — one master switch</option>
+          <option value="rooms">Individual Rooms — master plus one switch per room</option>
+        </select>
+        <div class="form-text">Individual Rooms adds a switch for each Tado room alongside the master switch.</div>
+      </div>
+      <div class="mb-3">
         <label class="form-label" for="config-poll-interval">State polling interval (seconds)</label>
-        <input class="form-control" id="config-poll-interval" name="pollInterval" type="number" min="900" step="1" value="900" required>
-        <div class="form-text">Minimum 900 seconds (15 minutes).</div>
+        <input class="form-control" id="config-poll-interval" name="pollInterval" type="number" min="900" max="86400" step="1" value="900" required>
+        <div class="form-text">Minimum 900 seconds (15 minutes); maximum 86400 seconds (24 hours).</div>
       </div>
       <button id="save-config" class="btn btn-primary" type="submit">Save platform configuration</button>
     </form>
@@ -49,6 +57,7 @@
   const nameInput = document.getElementById('config-name');
   const homeIdInput = document.getElementById('config-home-id');
   const pollInput = document.getElementById('config-poll-interval');
+  const modeInput = document.getElementById('config-control-mode');
   const authState = document.getElementById('auth-state');
   const startAuth = document.getElementById('start-auth');
   const authDetails = document.getElementById('auth-details');
@@ -70,12 +79,14 @@
     if (platformConfig) {
       nameInput.value = platformConfig.name || 'Master Heating Control';
       homeIdInput.value = platformConfig.homeId || '';
-      pollInput.value = Math.max(900, Number(platformConfig.pollInterval) || 900);
+      pollInput.value = Math.min(86400, Math.max(900, Number(platformConfig.pollInterval) || 900));
+      modeInput.value = platformConfig.controlMode === 'rooms' ? 'rooms' : 'fullHouse';
       setMessage(configState, 'Existing Tado platform configuration loaded.', 'success');
     } else {
       nameInput.value = 'Master Heating Control';
       homeIdInput.value = '';
       pollInput.value = 900;
+      modeInput.value = 'fullHouse';
       setMessage(configState, 'No Tado platform entry exists yet. Complete the fields and save to add it to config.json.', 'warning');
     }
   }
@@ -83,8 +94,8 @@
   configForm.addEventListener('submit', async (event) => {
     event.preventDefault();
     const interval = Number(pollInput.value);
-    if (!Number.isInteger(interval) || interval < 900) {
-      setMessage(configState, 'Polling interval must be a whole number of at least 900 seconds.', 'danger');
+    if (!Number.isInteger(interval) || interval < 900 || interval > 86400) {
+      setMessage(configState, 'Polling interval must be a whole number between 900 and 86400 seconds.', 'danger');
       return;
     }
 
@@ -98,6 +109,7 @@
         name: nameInput.value.trim() || 'Master Heating Control',
         platform: PLATFORM_NAME,
         pollInterval: interval,
+        controlMode: modeInput.value === 'rooms' ? 'rooms' : 'fullHouse',
       };
       const homeId = homeIdInput.value.trim();
       if (homeId) updated.homeId = homeId;

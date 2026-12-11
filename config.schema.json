@@ -21,7 +21,18 @@
         "type": "integer",
         "minimum": 900,
         "default": 900,
-        "description": "How often Homebridge checks Tado for changes. Default: 15 minutes."
+        "description": "How often Homebridge checks Tado for changes. Minimum 900 seconds (15 minutes); maximum 86400 seconds (24 hours).",
+        "maximum": 86400
+      },
+      "controlMode": {
+        "title": "Heating control mode",
+        "type": "string",
+        "enum": [
+          "fullHouse",
+          "rooms"
+        ],
+        "default": "fullHouse",
+        "description": "Full House provides one master switch. Individual Rooms provides a master switch plus one switch per room."
       }
     }
   }
