@@ -354,15 +354,12 @@ class TadoXMasterPlatform {
 
   scheduleRefresh() {
     if (this.stopped) return;
-
     this.timer = setTimeout(async () => {
       try {
         await this.refreshState();
       } catch (error) {
         this.log.warn(`State refresh failed: ${error.message}`);
-      } finally {
-        this.scheduleRefresh();
-      }
+      } finally { this.scheduleRefresh(); }
     }, this.pollInterval);
   }
 
