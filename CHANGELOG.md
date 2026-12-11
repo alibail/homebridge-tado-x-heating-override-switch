@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.6 — verification-readiness update
+
+- Update cached platform accessories through Homebridge rather than registering them again.
+- Schedule polling only after the previous refresh settles, preventing overlapping refresh cycles.
+- Add a 15-second timeout and clearer network error reporting for Tado HTTP requests.
+- Make the package-version test independent of a hard-coded release number.
+- Expand automated checks for accessory updates, request timeouts, and polling behaviour.
+- Refresh compatibility and development documentation.
+
+
 ## 0.2.2 — 2026-12-10
 
 - Replaced the incomplete schema-form handoff with an explicit custom configuration form.

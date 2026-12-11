@@ -15,6 +15,7 @@ class TadoXMasterPlatform {
     this.config = config || {};
     this.api = api;
     this.accessories = [];
+    this.stopped = false;
     this.Service = api.hap.Service;
     this.Characteristic = api.hap.Characteristic;
     this.client = new TadoXClient({
@@ -35,6 +36,7 @@ class TadoXMasterPlatform {
   async start() {
     try {
       await this.client.initialise();
+      if (this.stopped) return;
       const uuid = this.api.hap.uuid.generate(`${ACCESSORY_UUID_NAMESPACE}:${this.client.homeId}`);
       let accessory = this.accessories.find((item) => item.UUID === uuid);
       if (!accessory) {
@@ -45,8 +47,12 @@ class TadoXMasterPlatform {
       this.setupSwitch(accessory);
       // Read the real Tado state before publishing the accessory to HomeKit.
       await this.refreshState();
-      this.api.registerPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, [accessory]);
-      this.timer = setInterval(() => this.refreshState().catch((e) => this.log.warn(`State refresh failed: ${e.message}`)), this.pollInterval);
+      if (this.accessories.includes(accessory)) {
+        this.api.updatePlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, [accessory]);
+      } else {
+        this.api.registerPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, [accessory]);
+      }
+      this.scheduleRefresh();
       this.log.info(`Tado X master switch ready for home ${this.client.homeId}.`);
     } catch (err) {
       this.log.error(`Tado X initialisation failed: ${err.message}`);
@@ -89,9 +95,22 @@ class TadoXMasterPlatform {
     if (state.mixed) this.log.debug('Tado rooms are in a mixed/manual state; master switch is shown ON unless every room is persistently OFF.');
   }
 
+  scheduleRefresh() {
+    if (this.stopped) return;
+    this.timer = setTimeout(async () => {
+      try {
+        await this.refreshState();
+      } catch (error) {
+        this.log.warn(`State refresh failed: ${error.message}`);
+      } finally {
+        this.scheduleRefresh();
+      }
+    }, this.pollInterval);
+  }
 
   stop() {
-    if (this.timer) clearInterval(this.timer);
+    this.stopped = true;
+    if (this.timer) clearTimeout(this.timer);
     this.client.stop();
   }
 }

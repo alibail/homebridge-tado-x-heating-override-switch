@@ -12,7 +12,7 @@ A Homebridge plugin that exposes **one master heating switch** for a Tado X home
 ## Requirements
 
 - Homebridge 1.8.0 or later
-- Node.js 20 or later
+- Node.js 22 or later (recommended; use a Node.js version supported by your Homebridge installation)
 - A Tado X account and home
 
 ## Installation
@@ -63,6 +63,8 @@ The OFF action sends a persistent manual OFF setting to each room. The ON action
 
 ## Development
 
+The test suite checks the configuration schema, Settings UI integration, package metadata, cached-accessory update path, request timeout configuration, and non-overlapping polling schedule.
+
 ```bash
 npm install
 npm run check
@@ -76,7 +78,7 @@ This plugin changes heating settings for every room in the selected Tado home. V
 
 The plugin communicates with Tado endpoints that may change without notice. Compatibility with every Tado account configuration and future API changes is not guaranteed. If the account contains multiple homes, set the intended home ID explicitly in the plugin Settings.
 
-The 0.2.2 release has been installed and tested on a Raspberry Pi running Homebridge 2.5.0 and Node.js 22.17.0. Tests on other hardware and Homebridge versions are still encouraged.
+The plugin has been exercised on a Raspberry Pi running Homebridge 2.5.x and Node.js 22.17.0. Automated tests run in GitHub Actions on Node.js 24. Other hardware, Homebridge versions, and Node.js versions should be tested before relying on them.
 
 ## License
 

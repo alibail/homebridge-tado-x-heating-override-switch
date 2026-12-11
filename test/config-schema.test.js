@@ -10,8 +10,8 @@ const schema = JSON.parse(fs.readFileSync(path.join(root, 'config.schema.json'),
 const ui = fs.readFileSync(path.join(root, 'homebridge-ui/public/index.html'), 'utf8');
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 
-test('package version is 0.2.5', () => {
-  assert.equal(pkg.version, '0.2.5');
+test('package has a valid release version', () => {
+  assert.match(pkg.version, /^\d+\.\d+\.\d+$/);
 });
 
 test('schema exposes the singular Tado platform and 15-minute polling default', () => {
@@ -30,4 +30,23 @@ test('custom UI provides all platform fields and persists configuration through 
   assert.match(ui, /homebridge\.updatePluginConfig\(next\)/);
   assert.match(ui, /homebridge\.savePluginConfig\(\)/);
   assert.match(ui, /homebridge\.addEventListener\('ready'/);
+});
+
+
+test('platform updates cached accessories instead of registering duplicates', () => {
+  const source = fs.readFileSync(path.join(root, 'index.js'), 'utf8');
+  assert.match(source, /updatePlatformAccessories\(/);
+  assert.match(source, /registerPlatformAccessories\(/);
+});
+
+test('Tado requests have a finite timeout', () => {
+  const source = fs.readFileSync(path.join(root, 'lib/tado-client.js'), 'utf8');
+  assert.match(source, /REQUEST_TIMEOUT_MS = 15000/);
+  assert.match(source, /AbortSignal\.timeout\(REQUEST_TIMEOUT_MS\)/);
+});
+
+test('polling schedules the next refresh after the previous one settles', () => {
+  const source = fs.readFileSync(path.join(root, 'index.js'), 'utf8');
+  assert.match(source, /await this\.refreshState\(\)/);
+  assert.match(source, /finally \{\s*this\.scheduleRefresh\(\)/);
 });
