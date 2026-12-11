@@ -52,6 +52,34 @@ class TadoXMasterPlatform {
   }
 
   configureAccessory(accessory) {
+    const key = accessory.context?.tadoXAccessoryKey;
+
+    if (typeof key === 'string' && key.startsWith('room:')) {
+      const label = accessory.displayName || '';
+      const displayName = `${this.name} ${label}`;
+
+      accessory.displayName = displayName;
+
+      const informationService =
+        accessory.getService(this.Service.AccessoryInformation);
+
+      if (informationService) {
+        informationService.setCharacteristic(
+          this.Characteristic.Name,
+          displayName
+        );
+      }
+
+      const switchService = accessory.getService(this.Service.Switch);
+
+      if (switchService) {
+        switchService.setCharacteristic(
+          this.Characteristic.Name,
+          displayName
+        );
+      }
+    }
+
     this.accessories.push(accessory);
   }
 
