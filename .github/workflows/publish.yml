@@ -3,6 +3,8 @@ name: Test and Publish to npm
 
 on:
   push:
+    branches:
+      - main
     tags:
       - 'v*'
   workflow_dispatch:
