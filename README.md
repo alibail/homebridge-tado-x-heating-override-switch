@@ -49,9 +49,10 @@ If you prefer to add the platform entry manually, its basic form is:
 
 ```json
 {
-  "platform": "TadoXMaster",
-  "name": "Master Heating Control",
-  "pollInterval": 900
+    "name": "Master Heating Control",
+    "platform": "TadoXMaster",
+    "pollInterval": 900,
+    "controlMode": "fullHouse"
 }
 ```
 
