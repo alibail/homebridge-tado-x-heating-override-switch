@@ -19,6 +19,8 @@ class TadoXMasterPlatform {
     this.api = api;
     this.accessories = [];
     this.managedAccessories = new Map();
+    this.masterOn = true;
+    this.roomStates = new Map();
     this.stopped = false;
     this.Service = api.hap.Service;
     this.Characteristic = api.hap.Characteristic;
