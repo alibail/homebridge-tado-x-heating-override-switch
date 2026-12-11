@@ -41,8 +41,10 @@ class TadoXMasterPlatform {
       Number(this.config.pollInterval) || MIN_POLL_SECONDS;
 
     this.pollInterval =
-      Math.min(MAX_POLL_SECONDS,
-        Math.max(MIN_POLL_SECONDS, configuredInterval)) * 1000;
+      Math.min(
+        MAX_POLL_SECONDS,
+        Math.max(MIN_POLL_SECONDS, configuredInterval)
+      ) * 1000;
 
     this.name = this.config.name || 'Master Heating Control';
     this.mode = this.config.controlMode === 'rooms' ? 'rooms' : 'fullHouse';
@@ -58,14 +60,16 @@ class TadoXMasterPlatform {
       const cachedName = String(accessory.displayName || '');
       const prefix = `${this.name} `;
 
-      // Remove our prefix if it was already applied on an earlier restart.
-      const label = cachedName.startsWith(prefix)
-        ? cachedName.slice(prefix.length)
-        : cachedName;
+      // Prefer the original room name saved in the accessory context.
+      // For older cached accessories, remove the existing prefix once.
+      const label =
+        accessory.context?.tadoXRoomName
+        || (cachedName.startsWith(prefix)
+          ? cachedName.slice(prefix.length)
+          : cachedName);
 
       const displayName = `${this.name} ${label}`;
 
-      // Keep the original room label so future restarts are unambiguous.
       accessory.context.tadoXRoomName = label;
       accessory.displayName = displayName;
 
@@ -163,13 +167,15 @@ class TadoXMasterPlatform {
         const roomId = String(room.id);
         const label = String(room.name || `Room ${roomId}`);
 
-        // No separator: use spaces only.
         const displayName = `${this.name} ${label}`;
 
         const accessory = this.getOrCreateAccessory(
           `room:${roomId}`,
           displayName
         );
+
+        // Preserve the original Tado room name separately.
+        accessory.context.tadoXRoomName = label;
 
         this.setupSwitch(accessory, roomId, displayName);
         desired.set(accessory.UUID, accessory);
@@ -244,10 +250,8 @@ class TadoXMasterPlatform {
   }
 
   setupSwitch(accessory, targetId, displayName) {
-    // Update the accessory's displayed name.
     accessory.displayName = displayName;
 
-    // Update the cached Accessory Information name.
     const informationService =
       accessory.getService(this.Service.AccessoryInformation);
 
@@ -258,12 +262,10 @@ class TadoXMasterPlatform {
       );
     }
 
-    // Get or create the Switch service.
     const service =
       accessory.getService(this.Service.Switch)
       || accessory.addService(this.Service.Switch, displayName);
 
-    // Explicitly update the cached Switch service name.
     service.setCharacteristic(
       this.Characteristic.Name,
       displayName
@@ -391,12 +393,15 @@ class TadoXMasterPlatform {
 
   scheduleRefresh() {
     if (this.stopped) return;
+
     this.timer = setTimeout(async () => {
       try {
         await this.refreshState();
       } catch (error) {
         this.log.warn(`State refresh failed: ${error.message}`);
-      } finally { this.scheduleRefresh(); }
+      } finally {
+        this.scheduleRefresh();
+      }
     }, this.pollInterval);
   }
 
