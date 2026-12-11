@@ -78,7 +78,7 @@ class TadoXMasterPlatform {
       for (const room of rooms) {
         const roomId = String(room.id);
         const label = String(room.name || `Room ${roomId}`);
-        const accessory = this.getOrCreateAccessory(`room:${roomId}`, `${this.name} ${label}`);
+        const accessory = this.getOrCreateAccessory(`room:${roomId}`, `${this.name} - ${label}`);
         this.setupSwitch(accessory, roomId, label);
         desired.set(accessory.UUID, accessory);
       }
@@ -115,6 +115,8 @@ class TadoXMasterPlatform {
   setupSwitch(accessory, targetId, displayName) {
     accessory.displayName = displayName;
     const service = accessory.getService(this.Service.Switch) || accessory.addService(this.Service.Switch, displayName);
+    // Update the cached HomeKit service name as well as the accessory name.
+    service.getCharacteristic(this.Characteristic.Name).updateValue(displayName);
     service.getCharacteristic(this.Characteristic.On)
       .onGet(() => targetId === 'master' ? this.masterOn : this.roomStates.get(targetId) ?? true)
       .onSet((value) => targetId === 'master'
