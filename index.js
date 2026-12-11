@@ -55,9 +55,18 @@ class TadoXMasterPlatform {
     const key = accessory.context?.tadoXAccessoryKey;
 
     if (typeof key === 'string' && key.startsWith('room:')) {
-      const label = accessory.displayName || '';
+      const cachedName = String(accessory.displayName || '');
+      const prefix = `${this.name} `;
+
+      // Remove our prefix if it was already applied on an earlier restart.
+      const label = cachedName.startsWith(prefix)
+        ? cachedName.slice(prefix.length)
+        : cachedName;
+
       const displayName = `${this.name} ${label}`;
 
+      // Keep the original room label so future restarts are unambiguous.
+      accessory.context.tadoXRoomName = label;
       accessory.displayName = displayName;
 
       const informationService =
